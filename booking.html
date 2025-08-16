@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Book a Court - University Sports Center</title>
+  <title>Live Court View - University Sports Center</title>
   <link rel="stylesheet" href="CSS/homepage.css">
   <link rel="stylesheet" href="CSS/booking.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,54 +13,68 @@
 <body>
 
   <header class="header">
-  <div class="container">
-    <div class="header-content">
-      <div class="logo">
-        <img src="https://placehold.co/100x100/3B82F6/FFFFFF?text=UBC&font=raleway" alt="University Logo">
-        <div>
-          <h1>Badminton Court Booking</h1>
-          <p>Your seamless booking experience</p>
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <img src="https://placehold.co/100x100/3B82F6/FFFFFF?text=UBC&font=raleway" alt="University Logo">
+          <div>
+            <h1>Live Badminton Court View</h1>
+            <p id="live-time-slot">Loading current time...</p>
+          </div>
+        </div>
+        <div class="header-nav">
+          <a href="history.html" class="nav-button">View Today's History</a>
+          <a href="index.html" class="back-button">← Back to Sports</a>
         </div>
       </div>
-      <!-- Add the new history button here -->
-      <div class="header-nav">
-        <a href="history.html" class="nav-button">View Today's History</a>
-        <a href="index.html" class="back-button">← Back to Sports</a>
-      </div>
     </div>
-  </div>
-</header>
+  </header>
 
   <main>
     <div class="container">
-      <div class="booking-container">
-        <div class="booking-image-wrapper">
-          <img src="images/court.jpg" alt="Badminton Court">
-        </div>
-        <div class="booking-form-wrapper">
-          <div id="live-clock-container">
-            <p id="live-date"></p>
-            <p id="live-time"></p>
-          </div>
-          <div class="step">
-            <h2 class="step-heading"><span>1</span>Select a Court</h2>
-            <div id="court-selection-container" class="court-selection">
-              <div class="court-option" data-court-id="1">Court 1</div>
-              <div class="court-option" data-court-id="2">Court 2</div>
-              <div class="court-option" data-court-id="3">Court 3</div>
-              <div class="court-option" data-court-id="4">Court 4</div>
+      <!-- This is the new grid for all 4 courts -->
+      <div id="courts-grid-container" class="courts-grid">
+        <!-- Court 1 -->
+        <div class="court-wrapper" data-court-id="1">
+          <h3 class="court-title">Court 1</h3>
+          <div class="court-visual">
+            <img src="images/court.jpg" alt="Badminton Court 1">
+            <div class="court-overlay">
+              <div class="status-button-container"></div>
+              <div class="player-bubbles-container"></div>
             </div>
           </div>
-          <div class="step" id="time-slot-step" style="display: none;">
-            <h2 class="step-heading"><span>2</span>Select a Time Slot</h2>
-            <div class="timeslot-dropdown">
-              <button id="timeslot-dropdown-button" class="dropdown-button">
-                <span>Select a time...</span>
-                <span class="dropdown-arrow">▼</span>
-              </button>
-              <div id="time-slots-panel" class="dropdown-panel">
-                <div class="loader"></div>
-              </div>
+        </div>
+        <!-- Court 2 -->
+        <div class="court-wrapper" data-court-id="2">
+          <h3 class="court-title">Court 2</h3>
+          <div class="court-visual">
+            <img src="images/court.jpg" alt="Badminton Court 2">
+            <div class="court-overlay">
+              <div class="status-button-container"></div>
+              <div class="player-bubbles-container"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Court 3 -->
+        <div class="court-wrapper" data-court-id="3">
+          <h3 class="court-title">Court 3</h3>
+          <div class="court-visual">
+            <img src="images/court.jpg" alt="Badminton Court 3">
+            <div class="court-overlay">
+              <div class="status-button-container"></div>
+              <div class="player-bubbles-container"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Court 4 -->
+        <div class="court-wrapper" data-court-id="4">
+          <h3 class="court-title">Court 4</h3>
+          <div class="court-visual">
+            <img src="images/court.jpg" alt="Badminton Court 4">
+            <div class="court-overlay">
+              <div class="status-button-container"></div>
+              <div class="player-bubbles-container"></div>
             </div>
           </div>
         </div>
@@ -68,35 +82,22 @@
     </div>
   </main>
 
-  <!-- Modal for Booking/Joining -->
+  <!-- Modals remain the same -->
   <div id="booking-modal" class="modal">
     <div class="modal-content">
       <div id="modal-form-content">
         <span class="close-button">&times;</span>
         <h2 id="modal-title">Confirm Your Booking</h2>
         <p id="modal-time-details"></p>
-        <div class="form-group">
-          <label for="player-name">Your Name</label>
-          <input type="text" id="player-name" placeholder="e.g., John Doe">
-        </div>
-        <div class="form-group">
-          <label for="enrollment-number">Enrollment Number</label>
-          <input type="text" id="enrollment-number" placeholder="e.g., 2024CS101">
-        </div>
-        <div class="form-group">
-          <label for="program-name">Program</label>
-          <input type="text" id="program-name" placeholder="e.g., B.Tech CSE">
-        </div>
+        <div class="form-group"><label for="player-name">Your Name</label><input type="text" id="player-name" placeholder="e.g., John Doe"></div>
+        <div class="form-group"><label for="enrollment-number">Enrollment Number</label><input type="text" id="enrollment-number" placeholder="e.g., 2024CS101"></div>
+        <div class="form-group"><label for="program-name">Program</label><input type="text" id="program-name" placeholder="e.g., B.Tech CSE"></div>
         <p id="modal-error" class="error-message"></p>
         <button id="confirm-booking-button">Confirm</button>
       </div>
-      <div id="modal-feedback-content" class="modal-feedback" style="display: none;">
-        <!-- Success/error message will be shown here -->
-      </div>
+      <div id="modal-feedback-content" class="modal-feedback" style="display: none;"></div>
     </div>
   </div>
-
-  <!-- Modal for Displaying Player Info -->
   <div id="player-info-modal" class="modal">
     <div class="modal-content">
       <span class="close-button">&times;</span>

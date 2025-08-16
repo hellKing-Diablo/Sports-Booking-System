@@ -15,20 +15,11 @@ document.addEventListener('DOMContentLoaded', function() {
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
-  // DOM Elements
-  const liveDateElem = document.getElementById('live-date');
-  const liveTimeElem = document.getElementById('live-time');
-  const courtSelectionContainer = document.getElementById('court-selection-container');
-  const timeSlotStep = document.getElementById('time-slot-step');
-  const dropdownButton = document.getElementById('timeslot-dropdown-button');
-  const slotsPanel = document.getElementById('time-slots-panel');
-  
-  // Modals
+  const courtsGrid = document.getElementById('courts-grid-container');
+  const liveTimeSlotElem = document.getElementById('live-time-slot');
   const bookingModal = document.getElementById('booking-modal');
   const playerInfoModal = document.getElementById('player-info-modal');
   const confirmBookingButton = document.getElementById('confirm-booking-button');
-  
-  // Booking Modal Content
   const modalFormContent = document.getElementById('modal-form-content');
   const modalFeedbackContent = document.getElementById('modal-feedback-content');
   const playerNameInput = document.getElementById('player-name');
@@ -37,159 +28,115 @@ document.addEventListener('DOMContentLoaded', function() {
   const modalTitle = document.getElementById('modal-title');
   const modalTimeDetails = document.getElementById('modal-time-details');
   const modalError = document.getElementById('modal-error');
-  
-  // Player Info Modal Content
   const playerInfoContent = document.getElementById('player-info-content');
 
+  let currentHour = new Date().getHours();
   let selectedCourtId = null;
-  let selectedTimeSlot = null;
   let currentBookings = [];
-  let modalMode = 'book';
-  let existingBookingId = null;
   let unsubscribe;
 
-  function updateClock() {
+  function updateLiveTimeSlot() {
     const now = new Date();
-    liveDateElem.textContent = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-    liveTimeElem.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    currentHour = now.getHours();
+    if (currentHour < 9 || currentHour >= 19) {
+      liveTimeSlotElem.textContent = "Booking is available from 9 AM to 7 PM.";
+    } else {
+      liveTimeSlotElem.textContent = `Viewing bookings for: ${currentHour}:00 - ${currentHour + 1}:00`;
+    }
   }
-  setInterval(updateClock, 1000);
-  updateClock();
 
   function createPlayerBubbles(players) {
-    if (!players || players.length === 0) return '';
-    
-    let bubblesHtml = '<div class="player-bubbles-container">';
-    players.forEach(player => {
+    if (!players) return '';
+    // We now pass the index 'i' to give each bubble a unique position class
+    return players.map((player, i) => {
       const initial = player.name ? player.name.charAt(0).toUpperCase() : '?';
       const playerData = JSON.stringify(player);
-      bubblesHtml += `<div class="player-bubble" data-player='${playerData}'>${initial}</div>`;
-    });
-    bubblesHtml += '</div>';
-    return bubblesHtml;
+      // Adds a class like "player-1", "player-2", etc.
+      const positionClass = `player-${i + 1}`; 
+      return `<div class="player-bubble ${positionClass}" data-player='${playerData}'>${initial}</div>`;
+    }).join('');
   }
 
-  function renderSchedule() {
-    slotsPanel.innerHTML = '<div class="loader"></div>';
-    const now = new Date();
-    const scheduleHtml = [];
-    const courtBookings = currentBookings.filter(b => b.courtId === selectedCourtId);
+  function renderCourts() {
+    const courts = document.querySelectorAll('.court-wrapper');
+    courts.forEach(court => {
+      const courtId = parseInt(court.dataset.courtId);
+      const booking = currentBookings.find(b => b.courtId === courtId && b.startTime.toDate().getHours() === currentHour);
+      
+      const statusContainer = court.querySelector('.status-button-container');
+      const bubblesContainer = court.querySelector('.player-bubbles-container');
+      
+      let statusButtonHtml = '';
+      let bubblesHtml = '';
 
-    for (let hour = 9; hour < 19; hour++) {
-      const slotTime = new Date();
-      slotTime.setHours(hour, 0, 0, 0);
-      const booking = courtBookings.find(b => b.startTime.toDate().getHours() === hour);
-      const isPassed = now > new Date(slotTime.getTime() + 60 * 60 * 1000);
-
-      let status = 'available';
-      let statusText = 'Available';
-      let bookingId = '';
-      let playerBubbles = '';
-
-      if (isPassed) { status = 'passed'; statusText = 'Time Passed'; } 
-      else if (booking) {
-        bookingId = booking.id;
+      if (currentHour < 9 || currentHour >= 19) {
+        statusButtonHtml = `<button class="status-button full" disabled>Closed</button>`;
+      } else if (booking) {
         const playerCount = booking.players.length;
-        playerBubbles = createPlayerBubbles(booking.players);
-        
+        bubblesHtml = createPlayerBubbles(booking.players);
         if (playerCount >= 4) {
-          status = 'full';
-          statusText = 'Full (4/4)';
+          statusButtonHtml = `<button class="status-button full" disabled>Full (${playerCount}/4)</button>`;
         } else {
-          status = 'joinable';
-          statusText = `Join (${playerCount}/4)`;
+          statusButtonHtml = `<button class="status-button joinable" data-booking-id="${booking.id}">Join Game (${playerCount}/4)</button>`;
         }
+      } else {
+        statusButtonHtml = `<button class="status-button available">Available</button>`;
       }
 
-      const timeString = `${hour}:00 - ${hour + 1}:00`;
-      const slotHtml = `
-        <div class="time-slot ${status}" data-time="${slotTime.toISOString()}" data-booking-id="${bookingId}">
-          <div class="time-slot-main">
-            <div class="time-slot-time">${timeString}</div>
-            <div class="time-slot-status">${statusText}</div>
-          </div>
-          ${playerBubbles}
-        </div>
-      `;
-      scheduleHtml.push(slotHtml);
-    }
-    slotsPanel.innerHTML = scheduleHtml.join('');
+      statusContainer.innerHTML = statusButtonHtml;
+      bubblesContainer.innerHTML = bubblesHtml;
+    });
   }
-  
+
   function fetchAllBookings() {
     if (unsubscribe) unsubscribe();
-    unsubscribe = db.collection('bookings').onSnapshot(snapshot => {
-      currentBookings = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      if (selectedCourtId) {
-        renderSchedule();
-      }
-    });
+    const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date(); endOfDay.setHours(23, 59, 59, 999);
+
+    unsubscribe = db.collection('bookings')
+      .where('startTime', '>=', startOfDay)
+      .where('startTime', '<=', endOfDay)
+      .onSnapshot(snapshot => {
+        currentBookings = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderCourts();
+      });
   }
 
-  courtSelectionContainer.addEventListener('click', function(event) {
-    const courtOption = event.target.closest('.court-option');
-    if (courtOption) {
-      document.querySelectorAll('.court-option').forEach(opt => opt.classList.remove('selected'));
-      courtOption.classList.add('selected');
-      selectedCourtId = parseInt(courtOption.dataset.courtId);
-      timeSlotStep.style.display = 'block';
-      renderSchedule();
-    }
-  });
-
-  dropdownButton.addEventListener('click', function() {
-    slotsPanel.classList.toggle('show');
-    const arrow = dropdownButton.querySelector('.dropdown-arrow');
-    arrow.style.transform = slotsPanel.classList.contains('show') ? 'rotate(180deg)' : 'rotate(0deg)';
-  });
-
-  function openBookingModal(mode, slotElement) {
-    modalMode = mode;
-    selectedTimeSlot = new Date(slotElement.dataset.time);
-    const hour = selectedTimeSlot.getHours();
-    
-    if (mode === 'book') {
-      modalTitle.textContent = 'Book This Slot';
-      modalTimeDetails.textContent = `You are booking Court ${selectedCourtId} for ${hour}:00 - ${hour + 1}:00.`;
-    } else {
-      modalTitle.textContent = 'Join This Game';
-      existingBookingId = slotElement.dataset.bookingId;
-      modalTimeDetails.textContent = `You are joining the game on Court ${selectedCourtId} at ${hour}:00.`;
-    }
-    bookingModal.style.display = 'block';
-  }
-
-  function openPlayerInfoModal(playerData) {
-    playerInfoContent.innerHTML = `
-      <p><strong>Name:</strong> ${playerData.name}</p>
-      <p><strong>Enrollment No:</strong> ${playerData.enrollment}</p>
-      <p><strong>Program:</strong> ${playerData.program}</p>
-    `;
-    playerInfoModal.style.display = 'block';
-  }
-
-  slotsPanel.addEventListener('click', function(event) {
+  courtsGrid.addEventListener('click', function(event) {
+    const button = event.target.closest('.status-button');
     const bubble = event.target.closest('.player-bubble');
-    const slotElement = event.target.closest('.time-slot');
-
+    
     if (bubble) {
-      event.stopPropagation();
       const playerData = JSON.parse(bubble.dataset.player);
       openPlayerInfoModal(playerData);
       return;
     }
 
-    if (slotElement.classList.contains('available')) {
-      openBookingModal('book', slotElement);
-    } else if (slotElement.classList.contains('joinable')) {
-      openBookingModal('join', slotElement);
+    if (button) {
+      selectedCourtId = parseInt(button.closest('.court-wrapper').dataset.courtId);
+      if (button.classList.contains('available')) {
+        openBookingModal('book');
+      } else if (button.classList.contains('joinable')) {
+        openBookingModal('join', button.dataset.bookingId);
+      }
     }
-    slotsPanel.classList.remove('show');
   });
-  
+
+  function openBookingModal(mode, bookingId = null) {
+    modalTitle.textContent = mode === 'book' ? 'Book This Slot' : 'Join This Game';
+    modalTimeDetails.textContent = `You are booking Court ${selectedCourtId} for the ${currentHour}:00 - ${currentHour + 1}:00 slot.`;
+    confirmBookingButton.dataset.mode = mode;
+    confirmBookingButton.dataset.bookingId = bookingId;
+    bookingModal.style.display = 'block';
+  }
+
+  function openPlayerInfoModal(playerData) {
+    playerInfoContent.innerHTML = `<p><strong>Name:</strong> ${playerData.name}</p><p><strong>Enrollment No:</strong> ${playerData.enrollment}</p><p><strong>Program:</strong> ${playerData.program}</p>`;
+    playerInfoModal.style.display = 'block';
+  }
+
   function closeModal(modalElement) {
     modalElement.style.display = 'none';
-    // Reset the booking modal to its form state when closed
     if (modalElement.id === 'booking-modal') {
       modalFormContent.style.display = 'block';
       modalFeedbackContent.style.display = 'none';
@@ -198,60 +145,54 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   document.querySelectorAll('.close-button').forEach(button => {
-    button.addEventListener('click', function() {
-      closeModal(button.closest('.modal'));
-    });
+    button.addEventListener('click', function() { closeModal(button.closest('.modal')); });
   });
 
   function showFeedbackInModal(message, isSuccess = true) {
     modalFormContent.style.display = 'none';
     modalFeedbackContent.innerHTML = `<h2 class="${isSuccess ? 'success' : 'error'}">${message}</h2>`;
     modalFeedbackContent.style.display = 'block';
-
-    setTimeout(() => {
-      closeModal(bookingModal);
-    }, 1000); // Close after 1 second
+    setTimeout(() => { closeModal(bookingModal); }, 1500);
   }
 
   confirmBookingButton.addEventListener('click', async function() {
     const playerName = playerNameInput.value.trim();
     const enrollment = enrollmentInput.value.trim();
     const program = programInput.value.trim();
-
-    modalError.textContent = ''; // Clear previous errors
+    modalError.textContent = '';
 
     if (!playerName || !enrollment || !program) {
       modalError.textContent = 'Please fill in all fields.';
       return;
     }
 
-    const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
-    const endOfDay = new Date(); endOfDay.setHours(23, 59, 59, 999);
-    const bookingsToday = currentBookings.filter(b => b.startTime.toDate() >= startOfDay && b.startTime.toDate() <= endOfDay);
-    const hasBooked = bookingsToday.some(b => b.players.some(p => p.enrollment === enrollment));
-
+    const hasBooked = currentBookings.some(b => b.players.some(p => p.enrollment === enrollment));
     if (hasBooked) {
       modalError.textContent = 'This enrollment number has already booked a slot today.';
       return;
     }
 
     const newPlayer = { name: playerName, enrollment: enrollment, program: program };
+    const mode = confirmBookingButton.dataset.mode;
 
     try {
-      if (modalMode === 'book') {
+      if (mode === 'book') {
+        const slotTime = new Date();
+        slotTime.setHours(currentHour, 0, 0, 0);
         await db.collection('bookings').add({
           courtId: selectedCourtId,
-          startTime: selectedTimeSlot,
+          startTime: slotTime,
           players: [newPlayer]
         });
-      } else if (modalMode === 'join') {
-        const bookingRef = db.collection('bookings').doc(existingBookingId);
+      } else if (mode === 'join') {
+        const bookingId = confirmBookingButton.dataset.bookingId;
+        const bookingRef = db.collection('bookings').doc(bookingId);
         await bookingRef.update({
           players: firebase.firestore.FieldValue.arrayUnion(newPlayer)
         });
       }
       
-      showFeedbackInModal('Booked Successfully!');
+      showFeedbackInModal('Action Successful!');
       playerNameInput.value = '';
       enrollmentInput.value = '';
       programInput.value = '';
@@ -262,5 +203,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
+  // Initial Setup
+  updateLiveTimeSlot();
   fetchAllBookings();
+  setInterval(updateLiveTimeSlot, 60000);
 });
