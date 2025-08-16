@@ -278,3 +278,24 @@
 .modal-feedback h2.error {
   color: #ef4444;
 }
+
+/* Add this to the end of CSS/booking.css */
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav-button {
+  background-color: #e5e7eb;
+  color: #374151;
+  padding: 10px 15px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.nav-button:hover {
+  background-color: #d1d5db;
+}

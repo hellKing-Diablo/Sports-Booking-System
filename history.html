@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Today's History - University Sports Center</title>
+  <link rel="stylesheet" href="CSS/homepage.css">
+  <link rel="stylesheet" href="CSS/history.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <img src="https://placehold.co/100x100/3B82F6/FFFFFF?text=UBC&font=raleway" alt="University Logo">
+          <div>
+            <h1>Today's Booking History</h1>
+            <p id="history-date"></p>
+          </div>
+        </div>
+        <a href="booking.html" class="back-button">← Back to Booking</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="history-table-container">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Court</th>
+              <th>Time</th>
+              <th>Booked By</th>
+              <th>Enrollment No.</th>
+              <th>Players</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body">
+            <!-- Loader row will be here initially -->
+            <tr>
+              <td colspan="5" class="loader-cell">
+                <div class="loader"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- New Modal for Displaying Player Info -->
+  <div id="player-info-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-button">&times;</span>
+      <h2>Player Information</h2>
+      <div id="player-info-content">
+        <!-- Player details will be injected here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  
+  <script src="JS/history.js"></script>
+</body>
+</html>
