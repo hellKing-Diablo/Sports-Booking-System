@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Sports Center</title>
+    <!-- Link to our CSS file -->
+    <link rel="stylesheet" href="CSS/homepage.css">
+    <!-- Google Fonts for a modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="https://placehold.co/100x100/3B82F6/FFFFFF?text=UBC&font=raleway" alt="University Logo">
+                    <div>
+                        <h1>University Sports Center</h1>
+                        <p>Select a Sport to Begin Booking</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="sports-grid">
+                <!-- Badminton Card -->
+                <div class="sport-card" id="badminton-card" data-sport="badminton">
+                    <div class="sport-card-image">
+                        <img src="https://images.unsplash.com/photo-1521587595359-555979d573cf?q=80&w=2070&auto=format&fit=crop" alt="Badminton">
+                    </div>
+                    <div class="sport-card-content">
+                        <h2>Badminton</h2>
+                        <p>View court availability</p>
+                    </div>
+                    <div class="sport-card-overlay"></div>
+                </div>
+
+                <!-- Tennis Card (Disabled) -->
+                <div class="sport-card disabled">
+                    <div class="sport-card-image">
+                        <img src="https://images.unsplash.com/photo-1554062234-3647c2238743?q=80&w=2070&auto=format&fit=crop" alt="Tennis">
+                    </div>
+                    <div class="sport-card-content">
+                        <h2>Tennis</h2>
+                        <p>Bookings will open soon</p>
+                    </div>
+                    <div class="sport-card-overlay"></div>
+                    <div class="coming-soon-badge">Coming Soon</div>
+                </div>
+
+                <!-- Squash Card (Disabled) -->
+                <div class="sport-card disabled">
+                    <div class="sport-card-image">
+                        <img src="https://images.unsplash.com/photo-1599499122055-bf3c7ce095f2?q=80&w=1974&auto=format&fit=crop" alt="Squash">
+                    </div>
+                    <div class="sport-card-content">
+                        <h2>Squash</h2>
+                        <p>Bookings will open soon</p>
+                    </div>
+                    <div class="sport-card-overlay"></div>
+                    <div class="coming-soon-badge">Coming Soon</div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Link to our JavaScript file -->
+    <script src="JS/homepage.js"></script>
+</body>
+</html>

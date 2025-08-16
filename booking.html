@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Court - University Sports Center</title>
+  <link rel="stylesheet" href="CSS/homepage.css">
+  <link rel="stylesheet" href="CSS/booking.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <img src="https://placehold.co/100x100/3B82F6/FFFFFF?text=UBC&font=raleway" alt="University Logo">
+          <div>
+            <h1>Badminton Court Booking</h1>
+            <p>Your seamless booking experience</p>
+          </div>
+        </div>
+        <a href="index.html" class="back-button">← Back to Sports</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="booking-container">
+        <div class="booking-image-wrapper">
+          <img src="images/court.jpg" alt="Badminton Court">
+        </div>
+        <div class="booking-form-wrapper">
+          <div id="live-clock-container">
+            <p id="live-date"></p>
+            <p id="live-time"></p>
+          </div>
+          <div class="step">
+            <h2 class="step-heading"><span>1</span>Select a Court</h2>
+            <div id="court-selection-container" class="court-selection">
+              <div class="court-option" data-court-id="1">Court 1</div>
+              <div class="court-option" data-court-id="2">Court 2</div>
+              <div class="court-option" data-court-id="3">Court 3</div>
+              <div class="court-option" data-court-id="4">Court 4</div>
+            </div>
+          </div>
+          <div class="step" id="time-slot-step" style="display: none;">
+            <h2 class="step-heading"><span>2</span>Select a Time Slot</h2>
+            <div class="timeslot-dropdown">
+              <button id="timeslot-dropdown-button" class="dropdown-button">
+                <span>Select a time...</span>
+                <span class="dropdown-arrow">▼</span>
+              </button>
+              <div id="time-slots-panel" class="dropdown-panel">
+                <div class="loader"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal for Booking/Joining -->
+  <div id="booking-modal" class="modal">
+    <div class="modal-content">
+      <div id="modal-form-content">
+        <span class="close-button">&times;</span>
+        <h2 id="modal-title">Confirm Your Booking</h2>
+        <p id="modal-time-details"></p>
+        <div class="form-group">
+          <label for="player-name">Your Name</label>
+          <input type="text" id="player-name" placeholder="e.g., John Doe">
+        </div>
+        <div class="form-group">
+          <label for="enrollment-number">Enrollment Number</label>
+          <input type="text" id="enrollment-number" placeholder="e.g., 2024CS101">
+        </div>
+        <div class="form-group">
+          <label for="program-name">Program</label>
+          <input type="text" id="program-name" placeholder="e.g., B.Tech CSE">
+        </div>
+        <p id="modal-error" class="error-message"></p>
+        <button id="confirm-booking-button">Confirm</button>
+      </div>
+      <div id="modal-feedback-content" class="modal-feedback" style="display: none;">
+        <!-- Success/error message will be shown here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Displaying Player Info -->
+  <div id="player-info-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-button">&times;</span>
+      <h2>Player Information</h2>
+      <div id="player-info-content"></div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  
+  <script src="JS/booking.js"></script>
+</body>
+</html>
