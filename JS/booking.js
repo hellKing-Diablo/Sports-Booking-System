@@ -15,8 +15,14 @@ document.addEventListener('DOMContentLoaded', function() {
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
+  // --- DOM Elements ---
+  const liveDateElem = document.getElementById('live-date');
+  const liveTimeElem = document.getElementById('live-time');
   const courtsGrid = document.getElementById('courts-grid-container');
-  const liveTimeSlotElem = document.getElementById('live-time-slot');
+  const prebookCourtSelection = document.getElementById('prebook-court-selection');
+  const prebookTimeSlotStep = document.getElementById('prebook-time-slot-step');
+  const dropdownButton = document.getElementById('timeslot-dropdown-button');
+  const slotsPanel = document.getElementById('time-slots-panel');
   const bookingModal = document.getElementById('booking-modal');
   const playerInfoModal = document.getElementById('player-info-modal');
   const confirmBookingButton = document.getElementById('confirm-booking-button');
@@ -29,36 +35,46 @@ document.addEventListener('DOMContentLoaded', function() {
   const modalTimeDetails = document.getElementById('modal-time-details');
   const modalError = document.getElementById('modal-error');
   const playerInfoContent = document.getElementById('player-info-content');
+  // Testing Elements
+  const manualHourInput = document.getElementById('manual-hour');
+  const setTimeBtn = document.getElementById('set-time-btn');
+  const resetTimeBtn = document.getElementById('reset-time-btn');
 
-  let currentHour = new Date().getHours();
+  // --- State Variables ---
   let selectedCourtId = null;
+  let selectedHour = null;
   let currentBookings = [];
   let unsubscribe;
+  let manualHour = null; // For testing
 
-  function updateLiveTimeSlot() {
-    const now = new Date();
-    currentHour = now.getHours();
-    if (currentHour < 9 || currentHour >= 19) {
-      liveTimeSlotElem.textContent = "Booking is available from 9 AM to 7 PM.";
-    } else {
-      liveTimeSlotElem.textContent = `Viewing bookings for: ${currentHour}:00 - ${currentHour + 1}:00`;
-    }
+  // --- Core Functions ---
+  function getCurrentHour() {
+    return manualHour !== null ? manualHour : new Date().getHours();
   }
+
+  function updateClock() {
+    const now = new Date();
+    liveDateElem.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    liveTimeElem.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
 
   function createPlayerBubbles(players) {
     if (!players) return '';
-    // We now pass the index 'i' to give each bubble a unique position class
     return players.map((player, i) => {
       const initial = player.name ? player.name.charAt(0).toUpperCase() : '?';
       const playerData = JSON.stringify(player);
-      // Adds a class like "player-1", "player-2", etc.
       const positionClass = `player-${i + 1}`; 
       return `<div class="player-bubble ${positionClass}" data-player='${playerData}'>${initial}</div>`;
     }).join('');
   }
 
-  function renderCourts() {
-    const courts = document.querySelectorAll('.court-wrapper');
+  // --- Live View Logic ---
+  function renderLiveView() {
+    const courts = courtsGrid.querySelectorAll('.court-wrapper');
+    const currentHour = getCurrentHour();
+    
     courts.forEach(court => {
       const courtId = parseInt(court.dataset.courtId);
       const booking = currentBookings.find(b => b.courtId === courtId && b.startTime.toDate().getHours() === currentHour);
@@ -77,17 +93,66 @@ document.addEventListener('DOMContentLoaded', function() {
         if (playerCount >= 4) {
           statusButtonHtml = `<button class="status-button full" disabled>Full (${playerCount}/4)</button>`;
         } else {
-          statusButtonHtml = `<button class="status-button joinable" data-booking-id="${booking.id}">Join Game (${playerCount}/4)</button>`;
+          statusButtonHtml = `<button class="status-button joinable" data-hour="${currentHour}" data-booking-id="${booking.id}">Join Game (${playerCount}/4)</button>`;
         }
       } else {
-        statusButtonHtml = `<button class="status-button available">Available</button>`;
+        statusButtonHtml = `<button class="status-button available" data-hour="${currentHour}">Available</button>`;
       }
-
       statusContainer.innerHTML = statusButtonHtml;
       bubblesContainer.innerHTML = bubblesHtml;
     });
   }
 
+  // --- Pre-booking Logic ---
+  function renderPrebookDropdown(courtId) {
+    slotsPanel.innerHTML = '<div class="loader"></div>';
+    const currentHour = getCurrentHour();
+    const scheduleHtml = [];
+    const courtBookings = currentBookings.filter(b => b.courtId === courtId);
+
+    // Always loop through the business hours (9 AM to 6 PM)
+    for (let hour = 9; hour < 19; hour++) {
+      const slotTime = new Date();
+      slotTime.setHours(hour, 0, 0, 0);
+      const booking = courtBookings.find(b => b.startTime.toDate().getHours() === hour);
+      
+      let status = '';
+      let statusText = '';
+      let bookingId = '';
+
+      if (hour+1 <= currentHour) {
+        status = 'passed';
+        statusText = 'Time Passed';
+      } else if (booking) {
+        bookingId = booking.id;
+        const playerCount = booking.players.length;
+        if (playerCount >= 4) {
+          status = 'full';
+          statusText = `Full (${playerCount}/4)`;
+        } else {
+          status = 'joinable';
+          statusText = `Join (${playerCount}/4)`;
+        }
+      } else {
+        status = 'available';
+        statusText = 'Available';
+      }
+
+      const timeString = `${hour}:00 - ${hour + 1}:00`;
+      const slotHtml = `
+        <div class="time-slot ${status}" data-hour="${hour}" data-booking-id="${bookingId}">
+          <div class="time-slot-main">
+            <div class="time-slot-time">${timeString}</div>
+            <div class="time-slot-status">${statusText}</div>
+          </div>
+        </div>
+      `;
+      scheduleHtml.push(slotHtml);
+    }
+    slotsPanel.innerHTML = scheduleHtml.length > 0 ? scheduleHtml.join('') : '<div class="time-slot"><p>No more slots available for pre-booking today.</p></div>';
+  }
+
+  // --- Data Fetching ---
   function fetchAllBookings() {
     if (unsubscribe) unsubscribe();
     const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
@@ -98,10 +163,14 @@ document.addEventListener('DOMContentLoaded', function() {
       .where('startTime', '<=', endOfDay)
       .onSnapshot(snapshot => {
         currentBookings = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        renderCourts();
+        renderLiveView();
+        if (selectedCourtId) {
+          renderPrebookDropdown(selectedCourtId);
+        }
       });
   }
 
+  // --- Event Listeners ---
   courtsGrid.addEventListener('click', function(event) {
     const button = event.target.closest('.status-button');
     const bubble = event.target.closest('.player-bubble');
@@ -111,20 +180,62 @@ document.addEventListener('DOMContentLoaded', function() {
       openPlayerInfoModal(playerData);
       return;
     }
-
     if (button) {
       selectedCourtId = parseInt(button.closest('.court-wrapper').dataset.courtId);
-      if (button.classList.contains('available')) {
-        openBookingModal('book');
-      } else if (button.classList.contains('joinable')) {
-        openBookingModal('join', button.dataset.bookingId);
-      }
+      selectedHour = parseInt(button.dataset.hour);
+      if (button.classList.contains('available')) openBookingModal('book');
+      else if (button.classList.contains('joinable')) openBookingModal('join', button.dataset.bookingId);
     }
   });
 
+  prebookCourtSelection.addEventListener('click', function(event) {
+    const courtOption = event.target.closest('.court-option');
+    if (courtOption) {
+      document.querySelectorAll('#prebook-court-selection .court-option').forEach(opt => opt.classList.remove('selected'));
+      courtOption.classList.add('selected');
+      selectedCourtId = parseInt(courtOption.dataset.courtId);
+      prebookTimeSlotStep.style.display = 'block';
+      renderPrebookDropdown(selectedCourtId);
+    }
+  });
+
+  dropdownButton.addEventListener('click', () => slotsPanel.classList.toggle('show'));
+
+  slotsPanel.addEventListener('click', function(event) {
+    const slotElement = event.target.closest('.time-slot');
+    if (slotElement.classList.contains('available')) {
+      selectedHour = parseInt(slotElement.dataset.hour);
+      openBookingModal('book');
+    } else if (slotElement.classList.contains('joinable')) {
+      selectedHour = parseInt(slotElement.dataset.hour);
+      openBookingModal('join', slotElement.dataset.bookingId);
+    }
+    slotsPanel.classList.remove('show');
+  });
+
+  // --- Testing Logic ---
+  setTimeBtn.addEventListener('click', () => {
+    const hour = parseInt(manualHourInput.value);
+    if (!isNaN(hour) && hour >= 0 && hour <= 23) {
+      manualHour = hour;
+      renderLiveView();
+      if(selectedCourtId) renderPrebookDropdown(selectedCourtId);
+    } else {
+      alert("Please enter a valid hour (0-23).");
+    }
+  });
+
+  resetTimeBtn.addEventListener('click', () => {
+    manualHour = null;
+    manualHourInput.value = '';
+    renderLiveView();
+    if(selectedCourtId) renderPrebookDropdown(selectedCourtId);
+  });
+
+  // --- Modal Logic ---
   function openBookingModal(mode, bookingId = null) {
     modalTitle.textContent = mode === 'book' ? 'Book This Slot' : 'Join This Game';
-    modalTimeDetails.textContent = `You are booking Court ${selectedCourtId} for the ${currentHour}:00 - ${currentHour + 1}:00 slot.`;
+    modalTimeDetails.textContent = `You are booking Court ${selectedCourtId} for the ${selectedHour}:00 - ${selectedHour + 1}:00 slot.`;
     confirmBookingButton.dataset.mode = mode;
     confirmBookingButton.dataset.bookingId = bookingId;
     bookingModal.style.display = 'block';
@@ -178,7 +289,7 @@ document.addEventListener('DOMContentLoaded', function() {
     try {
       if (mode === 'book') {
         const slotTime = new Date();
-        slotTime.setHours(currentHour, 0, 0, 0);
+        slotTime.setHours(selectedHour, 0, 0, 0);
         await db.collection('bookings').add({
           courtId: selectedCourtId,
           startTime: slotTime,
@@ -204,7 +315,6 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // Initial Setup
-  updateLiveTimeSlot();
   fetchAllBookings();
-  setInterval(updateLiveTimeSlot, 60000);
+  setInterval(renderLiveView, 5000);
 });

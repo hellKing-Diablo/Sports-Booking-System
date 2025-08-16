@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Live Court View - University Sports Center</title>
+  <title>Live View & Pre-booking - University Sports Center</title>
   <link rel="stylesheet" href="CSS/homepage.css">
   <link rel="stylesheet" href="CSS/booking.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,8 +18,11 @@
         <div class="logo">
           <img src="https://placehold.co/100x100/3B82F6/FFFFFF?text=UBC&font=raleway" alt="University Logo">
           <div>
-            <h1>Live Badminton Court View</h1>
-            <p id="live-time-slot">Loading current time...</p>
+            <h1>Badminton Court Booking</h1>
+            <div id="live-clock-container">
+              <p id="live-date"></p>
+              <p id="live-time"></p>
+            </div>
           </div>
         </div>
         <div class="header-nav">
@@ -32,57 +35,52 @@
 
   <main>
     <div class="container">
-      <!-- This is the new grid for all 4 courts -->
-      <div id="courts-grid-container" class="courts-grid">
-        <!-- Court 1 -->
-        <div class="court-wrapper" data-court-id="1">
-          <h3 class="court-title">Court 1</h3>
-          <div class="court-visual">
-            <img src="images/court.jpg" alt="Badminton Court 1">
-            <div class="court-overlay">
-              <div class="status-button-container"></div>
-              <div class="player-bubbles-container"></div>
+      <!-- Section 1: Live Status View -->
+      <section id="live-status-section" class="page-section">
+        <h2 class="section-title">Live Court Status (Current Hour)</h2>
+        <div id="courts-grid-container" class="courts-grid">
+          <!-- Court 1 -->
+          <div class="court-wrapper" data-court-id="1"><h3 class="court-title">Court 1</h3><div class="court-visual"><img src="images/court.jpg" alt="Court 1"><div class="court-overlay"><div class="status-button-container"></div><div class="player-bubbles-container"></div></div></div></div>
+          <!-- Court 2 -->
+          <div class="court-wrapper" data-court-id="2"><h3 class="court-title">Court 2</h3><div class="court-visual"><img src="images/court.jpg" alt="Court 2"><div class="court-overlay"><div class="status-button-container"></div><div class="player-bubbles-container"></div></div></div></div>
+          <!-- Court 3 -->
+          <div class="court-wrapper" data-court-id="3"><h3 class="court-title">Court 3</h3><div class="court-visual"><img src="images/court.jpg" alt="Court 3"><div class="court-overlay"><div class="status-button-container"></div><div class="player-bubbles-container"></div></div></div></div>
+          <!-- Court 4 -->
+          <div class="court-wrapper" data-court-id="4"><h3 class="court-title">Court 4</h3><div class="court-visual"><img src="images/court.jpg" alt="Court 4"><div class="court-overlay"><div class="status-button-container"></div><div class="player-bubbles-container"></div></div></div></div>
+        </div>
+      </section>
+
+      <!-- Section 2: Pre-booking for Later Today -->
+      <section id="prebook-section" class="page-section">
+        <h2 class="section-title">Pre-book a Slot for Later Today</h2>
+        <div class="booking-controls">
+          <div class="step">
+            <h2 class="step-heading"><span>1</span>Select a Court</h2>
+            <div id="prebook-court-selection" class="court-selection">
+              <div class="court-option" data-court-id="1">Court 1</div>
+              <div class="court-option" data-court-id="2">Court 2</div>
+              <div class="court-option" data-court-id="3">Court 3</div>
+              <div class="court-option" data-court-id="4">Court 4</div>
+            </div>
+          </div>
+          <div class="step" id="prebook-time-slot-step" style="display: none;">
+            <h2 class="step-heading"><span>2</span>Select an Available Time Slot</h2>
+            <div class="timeslot-dropdown">
+              <button id="timeslot-dropdown-button" class="dropdown-button">
+                <span>Select a time...</span>
+                <span class="dropdown-arrow">▼</span>
+              </button>
+              <div id="time-slots-panel" class="dropdown-panel">
+                <div class="loader"></div>
+              </div>
             </div>
           </div>
         </div>
-        <!-- Court 2 -->
-        <div class="court-wrapper" data-court-id="2">
-          <h3 class="court-title">Court 2</h3>
-          <div class="court-visual">
-            <img src="images/court.jpg" alt="Badminton Court 2">
-            <div class="court-overlay">
-              <div class="status-button-container"></div>
-              <div class="player-bubbles-container"></div>
-            </div>
-          </div>
-        </div>
-        <!-- Court 3 -->
-        <div class="court-wrapper" data-court-id="3">
-          <h3 class="court-title">Court 3</h3>
-          <div class="court-visual">
-            <img src="images/court.jpg" alt="Badminton Court 3">
-            <div class="court-overlay">
-              <div class="status-button-container"></div>
-              <div class="player-bubbles-container"></div>
-            </div>
-          </div>
-        </div>
-        <!-- Court 4 -->
-        <div class="court-wrapper" data-court-id="4">
-          <h3 class="court-title">Court 4</h3>
-          <div class="court-visual">
-            <img src="images/court.jpg" alt="Badminton Court 4">
-            <div class="court-overlay">
-              <div class="status-button-container"></div>
-              <div class="player-bubbles-container"></div>
-            </div>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
   </main>
 
-  <!-- Modals remain the same -->
+  <!-- Modals -->
   <div id="booking-modal" class="modal">
     <div class="modal-content">
       <div id="modal-form-content">
@@ -104,6 +102,15 @@
       <h2>Player Information</h2>
       <div id="player-info-content"></div>
     </div>
+  </div>
+
+  <!-- Testing Controls -->
+  <div class="test-controls">
+    <strong>Testing Tools:</strong>
+    <label for="manual-hour">Set Hour (0-23):</label>
+    <input type="number" id="manual-hour" min="0" max="23">
+    <button id="set-time-btn">Set Time</button>
+    <button id="reset-time-btn">Reset to Live Time</button>
   </div>
 
   <!-- Firebase SDK Scripts -->
