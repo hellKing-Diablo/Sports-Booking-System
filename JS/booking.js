@@ -110,32 +110,39 @@ document.addEventListener('DOMContentLoaded', function() {
     const scheduleHtml = [];
     const courtBookings = currentBookings.filter(b => b.courtId === courtId);
 
-    // Always loop through the business hours (9 AM to 6 PM)
     for (let hour = 9; hour < 19; hour++) {
-      const slotTime = new Date();
-      slotTime.setHours(hour, 0, 0, 0);
       const booking = courtBookings.find(b => b.startTime.toDate().getHours() === hour);
       
       let status = '';
-      let statusText = '';
+      let statusTextHtml = '';
       let bookingId = '';
 
-      if (hour+1 <= currentHour) {
+      if (hour < currentHour) {
         status = 'passed';
-        statusText = 'Time Passed';
+        statusTextHtml = `<div class="time-slot-status">Time Passed</div>`;
       } else if (booking) {
         bookingId = booking.id;
         const playerCount = booking.players.length;
+        const playersData = JSON.stringify(booking.players); // Stringify players array for all booked states
+
         if (playerCount >= 4) {
           status = 'full';
-          statusText = `Full (${playerCount}/4)`;
-        } else {
+          statusTextHtml = `<div class="time-slot-status full-tag" data-players='${playersData}'>Full (${playerCount}/4)</div>`;
+        } else if (hour === currentHour) {
           status = 'joinable';
-          statusText = `Join (${playerCount}/4)`;
+          statusTextHtml = `<div class="time-slot-status">Join (${playerCount}/4)</div>`;
+        } else {
+          status = 'prebooked-joinable';
+          statusTextHtml = `
+            <div class="status-tags-container">
+              <span class="status-tag prebooked-tag" data-players='${playersData}'>Pre-booked</span>
+              <span class="status-tag join-tag">Join (${playerCount}/4)</span>
+            </div>
+          `;
         }
       } else {
         status = 'available';
-        statusText = 'Available';
+        statusTextHtml = `<div class="time-slot-status">Available</div>`;
       }
 
       const timeString = `${hour}:00 - ${hour + 1}:00`;
@@ -143,7 +150,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="time-slot ${status}" data-hour="${hour}" data-booking-id="${bookingId}">
           <div class="time-slot-main">
             <div class="time-slot-time">${timeString}</div>
-            <div class="time-slot-status">${statusText}</div>
+            ${statusTextHtml}
           </div>
         </div>
       `;
@@ -177,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     if (bubble) {
       const playerData = JSON.parse(bubble.dataset.player);
-      openPlayerInfoModal(playerData);
+      openPlayerInfoModal([playerData]); // Pass as an array
       return;
     }
     if (button) {
@@ -203,10 +210,27 @@ document.addEventListener('DOMContentLoaded', function() {
 
   slotsPanel.addEventListener('click', function(event) {
     const slotElement = event.target.closest('.time-slot');
+    const prebookedTag = event.target.closest('.prebooked-tag');
+    const fullTag = event.target.closest('.full-tag');
+
+    if (prebookedTag) {
+      event.stopPropagation();
+      const playersData = JSON.parse(prebookedTag.dataset.players);
+      openPlayerInfoModal(playersData);
+      return;
+    }
+
+    if (fullTag) {
+      event.stopPropagation();
+      const playersData = JSON.parse(fullTag.dataset.players);
+      openPlayerInfoModal(playersData);
+      return;
+    }
+
     if (slotElement.classList.contains('available')) {
       selectedHour = parseInt(slotElement.dataset.hour);
       openBookingModal('book');
-    } else if (slotElement.classList.contains('joinable')) {
+    } else if (slotElement.classList.contains('joinable') || slotElement.classList.contains('prebooked-joinable')) {
       selectedHour = parseInt(slotElement.dataset.hour);
       openBookingModal('join', slotElement.dataset.bookingId);
     }
@@ -241,8 +265,16 @@ document.addEventListener('DOMContentLoaded', function() {
     bookingModal.style.display = 'block';
   }
 
-  function openPlayerInfoModal(playerData) {
-    playerInfoContent.innerHTML = `<p><strong>Name:</strong> ${playerData.name}</p><p><strong>Enrollment No:</strong> ${playerData.enrollment}</p><p><strong>Program:</strong> ${playerData.program}</p>`;
+  function openPlayerInfoModal(players) {
+    let contentHtml = players.map(player => `
+      <div class="player-info-entry">
+        <p><strong>Name:</strong> ${player.name}</p>
+        <p><strong>Enrollment No:</strong> ${player.enrollment}</p>
+        <p><strong>Program:</strong> ${player.program}</p>
+      </div>
+    `).join('<hr class="player-info-divider">');
+
+    playerInfoContent.innerHTML = contentHtml;
     playerInfoModal.style.display = 'block';
   }
 
