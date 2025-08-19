@@ -97,3 +97,15 @@
   width: 150px;
   color: #555;
 }
+
+/* Logout Button Style */
+.nav-button.logout {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  border: none;
+  font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+}
+.nav-button.logout:hover {
+  background-color: #fecaca;
+}

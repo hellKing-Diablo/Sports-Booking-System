@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - University Sports Center</title>
+  <link rel="stylesheet" href="CSS/login.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-form-wrapper">
+      <div class="logo">
+        <img src="https://placehold.co/100x100/3B82F6/FFFFFF?text=UBC&font=raleway" alt="University Logo">
+        <h1>University Sports Center</h1>
+      </div>
+      <form id="login-form" class="form">
+        <h2>Welcome Back!</h2>
+        <div class="form-group"><label for="login-email">Email</label><input type="email" id="login-email" required></div>
+        <div class="form-group"><label for="login-password">Password</label><input type="password" id="login-password" required></div>
+        <p id="login-error" class="error-message"></p>
+        <button type="submit">Login</button>
+        <p class="form-toggle-text">Don't have an account? <a href="#" id="show-signup">Sign Up</a></p>
+      </form>
+      <form id="signup-form" class="form" style="display: none;">
+        <h2>Create Your Account</h2>
+        <div class="form-group"><label for="signup-email">University Email</label><input type="email" id="signup-email" required></div>
+        <div class="form-group"><label for="signup-password">Password</label><input type="password" id="signup-password" required></div>
+        <p id="signup-error" class="error-message"></p>
+        <button type="submit">Sign Up</button>
+        <p class="form-toggle-text">Already have an account? <a href="#" id="show-login">Login</a></p>
+      </form>
+    </div>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="JS/login.js"></script>
+</body>
+</html>

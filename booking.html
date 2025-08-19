@@ -27,6 +27,7 @@
         </div>
         <div class="header-nav">
           <a href="history.html" class="nav-button">View Today's History</a>
+          <button id="logout-btn" class="nav-button logout">Logout</button>
           <a href="index.html" class="back-button">← Back to Sports</a>
         </div>
       </div>
@@ -87,8 +88,8 @@
         <span class="close-button">&times;</span>
         <h2 id="modal-title">Confirm Your Booking</h2>
         <p id="modal-time-details"></p>
-        <div class="form-group"><label for="player-name">Your Name</label><input type="text" id="player-name" placeholder="e.g., Yagnik Vanodiya"></div>
-        <div class="form-group"><label for="enrollment-number">Enrollment Number</label><input type="text" id="enrollment-number" placeholder="e.g., AU2440136"></div>
+        <div class="form-group"><label for="player-name">Your Name</label><input type="text" id="player-name" placeholder="e.g., John Doe"></div>
+        <div class="form-group"><label for="enrollment-number">Enrollment Number</label><input type="text" id="enrollment-number" placeholder="e.g., 2024CS101"></div>
         <div class="form-group"><label for="program-name">Program</label><input type="text" id="program-name" placeholder="e.g., B.Tech CSE"></div>
         <p id="modal-error" class="error-message"></p>
         <button id="confirm-booking-button">Confirm</button>
@@ -115,6 +116,7 @@
 
   <!-- Firebase SDK Scripts -->
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
   
   <script src="JS/booking.js"></script>
